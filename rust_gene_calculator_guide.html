@@ -1,0 +1,405 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{max-width:680px;padding:1rem 0}
+.tabs{display:flex;gap:6px;margin-bottom:1.5rem;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:0}
+.tab{padding:8px 16px;font-size:14px;font-weight:500;border:none;background:none;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab.active{color:var(--color-text-primary);border-bottom:2px solid #3B6D11}
+.tab:hover:not(.active){color:var(--color-text-primary)}
+.section{display:none}.section.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.gene-badge{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:6px;font-weight:500;font-size:15px;cursor:pointer;transition:all .1s;border:2px solid transparent;user-select:none}
+.gene-G{background:#EAF3DE;color:#27500A}.gene-G:hover{background:#C0DD97}
+.gene-Y{background:#FAEEDA;color:#633806}.gene-Y:hover{background:#FAC775}
+.gene-H{background:#E6F1FB;color:#0C447C}.gene-H:hover{background:#B5D4F4}
+.gene-W{background:#FCEBEB;color:#791F1F}.gene-W:hover{background:#F7C1C1}
+.gene-X{background:#F1EFE8;color:#444441}.gene-X:hover{background:#D3D1C7}
+.gene-badge.selected{border-color:var(--color-text-primary)}
+.planter-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:1rem 0}
+.planter-slot{aspect-ratio:1;border-radius:8px;border:0.5px solid var(--color-border-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--color-text-secondary);background:var(--color-background-secondary);cursor:pointer;transition:all .15s;position:relative;padding:4px}
+.planter-slot.has-plant{background:var(--color-background-primary);border:0.5px solid var(--color-border-primary)}
+.planter-slot.center{border:2px solid #639922;background:#EAF3DE}
+.planter-slot.center .slot-label{color:#3B6D11}
+.planter-slot.neighbor{border:2px solid #185FA5;background:#E6F1FB}
+.planter-slot.neighbor .slot-label{color:#0C447C}
+.slot-genes{font-size:11px;font-weight:500;letter-spacing:1px;color:var(--color-text-primary)}
+.slot-label{font-size:9px;color:var(--color-text-secondary)}
+.gene-row{display:flex;gap:4px;margin:0.5rem 0}
+.gene-picker{display:flex;gap:4px;flex-wrap:wrap}
+.result-box{background:#EAF3DE;border:0.5px solid #C0DD97;border-radius:var(--border-radius-md);padding:1rem;margin-top:1rem}
+.result-label{font-size:12px;color:#3B6D11;margin-bottom:4px}
+.result-genes{display:flex;gap:6px}
+.big-gene{width:48px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500}
+.step{display:flex;gap:12px;margin-bottom:1.25rem;align-items:flex-start}
+.step-num{width:28px;height:28px;min-width:28px;border-radius:50%;background:#EAF3DE;color:#3B6D11;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.step-content{flex:1}
+.step-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.step-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+.stage-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.stage-row:last-child{border-bottom:none}
+.stage-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.stage-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.stage-tip{font-size:12px;color:var(--color-text-secondary)}
+.tip-box{background:var(--color-background-secondary);border-left:3px solid #639922;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:10px 12px;margin:0.75rem 0;font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+.analyze-btn{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 16px;font-size:14px;font-weight:500;cursor:pointer;color:var(--color-text-primary);transition:all .15s}
+.analyze-btn:hover{background:var(--color-background-secondary)}
+.plant-inputs{display:flex;flex-direction:column;gap:8px;margin:1rem 0}
+.plant-row{display:flex;align-items:center;gap:8px}
+.plant-row label{font-size:12px;color:var(--color-text-secondary);width:70px;flex-shrink:0}
+.gene-slot{width:28px;height:28px;border-radius:4px;border:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;cursor:pointer;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .1s}
+.selector-popup{background:var(--color-background-primary);border:0.5px solid var(--color-border-primary);border-radius:var(--border-radius-md);padding:8px;display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+h3{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:0.75rem}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem}
+.chance-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;margin-top:4px;overflow:hidden}
+.chance-fill{height:100%;background:#639922;border-radius:3px;transition:width .3s}
+</style>
+
+<h2 class="sr-only">Rust Gene Calculator and Beginner Guide for plant crossbreeding</h2>
+
+<div class="app">
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('guide')">Beginner Guide</button>
+  <button class="tab" onclick="switchTab('calc')">Gene Calculator</button>
+  <button class="tab" onclick="switchTab('stages')">Plant Stages</button>
+</div>
+
+<!-- GUIDE SECTION -->
+<div class="section active" id="guide">
+  <div class="card">
+    <h3>What is crossbreeding?</h3>
+    <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:1rem">Crossbreeding lets you mix genes from multiple plants to create a "GOD clone" — the perfect plant with only <strong style="color:#27500A">G</strong> (grow fast) and <strong style="color:#BA7517">Y</strong> (yield more) genes. The most popular goal is <strong>GGGYYY</strong>.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <div style="flex:1;min-width:120px;background:#EAF3DE;border-radius:8px;padding:10px">
+        <div style="font-size:11px;color:#3B6D11;margin-bottom:4px">Target (best yield/hr)</div>
+        <div style="display:flex;gap:3px">
+          <div class="gene-badge gene-G" style="width:30px;height:30px;font-size:13px">G</div>
+          <div class="gene-badge gene-G" style="width:30px;height:30px;font-size:13px">G</div>
+          <div class="gene-badge gene-G" style="width:30px;height:30px;font-size:13px">G</div>
+          <div class="gene-badge gene-Y" style="width:30px;height:30px;font-size:13px">Y</div>
+          <div class="gene-badge gene-Y" style="width:30px;height:30px;font-size:13px">Y</div>
+          <div class="gene-badge gene-Y" style="width:30px;height:30px;font-size:13px">Y</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:120px;background:#FAEEDA;border-radius:8px;padding:10px">
+        <div style="font-size:11px;color:#633806;margin-bottom:4px">Alternative (less cloning)</div>
+        <div style="display:flex;gap:3px">
+          <div class="gene-badge gene-G" style="width:30px;height:30px;font-size:13px">G</div>
+          <div class="gene-badge gene-G" style="width:30px;height:30px;font-size:13px">G</div>
+          <div class="gene-badge gene-Y" style="width:30px;height:30px;font-size:13px">Y</div>
+          <div class="gene-badge gene-Y" style="width:30px;height:30px;font-size:13px">Y</div>
+          <div class="gene-badge gene-Y" style="width:30px;height:30px;font-size:13px">Y</div>
+          <div class="gene-badge gene-Y" style="width:30px;height:30px;font-size:13px">Y</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Gene types explained</h3>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="gene-badge gene-G" style="width:32px;height:32px">G</div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Growth</div><div style="font-size:12px;color:var(--color-text-secondary)">Plant grows faster through all stages</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="gene-badge gene-Y" style="width:32px;height:32px">Y</div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Yield</div><div style="font-size:12px;color:var(--color-text-secondary)">Produces more berries/resources</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="gene-badge gene-H" style="width:32px;height:32px">H</div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Hardiness</div><div style="font-size:12px;color:var(--color-text-secondary)">More resistant to cold/heat — not useful for GOD clone</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="gene-badge gene-W" style="width:32px;height:32px">W</div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Water</div><div style="font-size:12px;color:var(--color-text-secondary)">Drinks more water — this is BAD, avoid it</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="gene-badge gene-X" style="width:32px;height:32px">X</div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Empty</div><div style="font-size:12px;color:var(--color-text-secondary)">Does nothing — neutral filler gene</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Step-by-step: how to crossbreed</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Collect seeds</div>
+        <div class="step-desc">Find as many seeds as possible. Plant them separately (with a gap between each) to get more seeds from berries. Don't let them touch — they'll crossbreed randomly!</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Check genes & clone</div>
+        <div class="step-desc">Once plants reach the Sapling stage, you can check their genes and clone them. Write down or scan each plant's genes using a tool like RustBreeder.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Pick your center plant</div>
+        <div class="step-desc">The center plant will get genes from the surrounding plants. It should ideally have as many Gs as possible so it grows fast and enters crossbreed phase first.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Plant with a head start</div>
+        <div class="step-desc">Plant the center plant first. Wait 10–15 minutes for it to reach ~50% of Sapling. Then plant surrounding plants. The center must enter Crossbreed phase before any other plant does!</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="step-title">Wait & clone</div>
+        <div class="step-desc">Watch the center plant enter Crossbreed phase — you should see new genes appear. Wait a few more minutes until the next phase, then clone it immediately.</div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <strong style="color:#3B6D11">Key rule:</strong> Plants only crossbreed with direct neighbors. An empty slot between two plants means they won't affect each other.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Planter layout example</h3>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Center plant (green) is surrounded by neighbor plants (blue). Empty slots act as barriers.</p>
+    <div class="planter-grid" id="examplePlanter"></div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary)">
+        <div style="width:12px;height:12px;background:#EAF3DE;border:2px solid #639922;border-radius:3px"></div>Center plant
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary)">
+        <div style="width:12px;height:12px;background:#E6F1FB;border:2px solid #185FA5;border-radius:3px"></div>Neighbor plant
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary)">
+        <div style="width:12px;height:12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:3px"></div>Empty
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALCULATOR SECTION -->
+<div class="section" id="calc">
+  <div class="card">
+    <h3>Quick gene analyzer</h3>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;line-height:1.5">Enter genes for up to 5 plants. Click a slot to set its gene. The calculator will suggest which plant to use as center.</p>
+    <div class="plant-inputs" id="plantInputs"></div>
+    <div style="display:flex;gap:8px;margin-top:0.75rem">
+      <button class="analyze-btn" onclick="addPlant()">+ Add plant</button>
+      <button class="analyze-btn" onclick="analyzePlants()">Analyze ↗</button>
+    </div>
+  </div>
+  <div id="calcResult" style="display:none"></div>
+  <div class="card">
+    <h3>Gene weight guide</h3>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">During crossbreeding, surrounding plants vote on each gene slot. Green genes (G,Y,H) have weight 0.6 each, red genes (W,X) have weight 1.0 each.</p>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="gene-badge gene-G" style="width:28px;height:28px;font-size:12px">G</div>
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--color-text-primary)">Weight 0.6 — green gene (good)</div>
+          <div class="chance-bar"><div class="chance-fill" style="width:60%"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="gene-badge gene-Y" style="width:28px;height:28px;font-size:12px">Y</div>
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--color-text-primary)">Weight 0.6 — green gene (good)</div>
+          <div class="chance-bar"><div class="chance-fill" style="width:60%"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="gene-badge gene-H" style="width:28px;height:28px;font-size:12px">H</div>
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--color-text-primary)">Weight 0.6 — green gene (neutral)</div>
+          <div class="chance-bar"><div class="chance-fill" style="width:60%"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="gene-badge gene-W" style="width:28px;height:28px;font-size:12px">W</div>
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--color-text-primary)">Weight 1.0 — red gene (avoid!)</div>
+          <div class="chance-bar"><div class="chance-fill" style="width:100%;background:#E24B4A"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="gene-badge gene-X" style="width:28px;height:28px;font-size:12px">X</div>
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--color-text-primary)">Weight 1.0 — red gene (useless)</div>
+          <div class="chance-bar"><div class="chance-fill" style="width:100%;background:#E24B4A"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGES SECTION -->
+<div class="section" id="stages">
+  <div class="card">
+    <h3>Plant life stages</h3>
+    <div id="stageList"></div>
+  </div>
+  <div class="card">
+    <h3>Harvest timing tip</h3>
+    <div class="tip-box" style="margin:0">Compare your plant's yield at end of Fruiting vs when it hits Ripe. Sometimes harvesting a bit early gives the same amount — saving you time!</div>
+  </div>
+  <div class="card">
+    <h3>Seed farming tip</h3>
+    <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6">If you only have a few seeds, plant them with a gap between each one so they can't crossbreed accidentally. Harvest the berries and eat them to get more seeds. Repeat until you have enough to work with.</p>
+    <div class="planter-grid" id="seedFarmGrid"></div>
+  </div>
+</div>
+</div>
+
+<script>
+const STAGES=[
+  {icon:'🌱',name:'Seed',tip:'Just planted. Needs water and time.'},
+  {icon:'🌿',name:'Seedling',tip:'Breaking the surface. Still fragile.'},
+  {icon:'🪴',name:'Sapling',tip:'You can clone the plant here! Check its genes.'},
+  {icon:'🔀',name:'Crossbreed',tip:'Critical phase — genes transfer from neighbors. Keep your center plant here first!'},
+  {icon:'🌾',name:'Mature',tip:'Plant is growing. Can be cloned right after crossbreeding ends.'},
+  {icon:'🍎',name:'Fruiting',tip:'Producing resources. Watch the yield counter.'},
+  {icon:'✨',name:'Ripe',tip:'Maximum yield reached. Harvest now for best results.'},
+  {icon:'💀',name:'Dying',tip:'Plant withers. Harvest if you haven\'t already.'}
+];
+
+function buildStages(){
+  const el=document.getElementById('stageList');
+  el.innerHTML=STAGES.map((s,i)=>`
+    <div class="stage-row">
+      <div class="stage-icon" style="background:var(--color-background-secondary);font-size:18px">${s.icon}</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:11px;background:var(--color-background-secondary);color:var(--color-text-secondary);border-radius:4px;padding:1px 6px">${i+1}</span>
+          <div class="stage-name">${s.name}${s.name==='Crossbreed'?' <span style="font-size:10px;background:#EAF3DE;color:#3B6D11;padding:1px 6px;border-radius:4px;font-weight:400">important</span>':''}</div>
+        </div>
+        <div class="stage-tip">${s.tip}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildExamplePlanter(){
+  const el=document.getElementById('examplePlanter');
+  const layout=[
+    {type:'neighbor',genes:'GGXXYY'},{type:'neighbor',genes:'XGGYYX'},{type:'center',genes:'GGXXYY'},{type:'neighbor',genes:'YYGXXG'},{type:'neighbor',genes:'GGYYYY'},
+    {type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}
+  ];
+  el.innerHTML=layout.map(s=>{
+    if(s.type==='empty') return `<div class="planter-slot"></div>`;
+    return `<div class="planter-slot has-plant ${s.type}">
+      <div class="slot-genes">${s.genes}</div>
+      <div class="slot-label">${s.type==='center'?'Center':'Neighbor'}</div>
+    </div>`;
+  }).join('');
+}
+
+function buildSeedGrid(){
+  const el=document.getElementById('seedFarmGrid');
+  const items=['plant','empty','plant','empty','plant','empty','plant','empty','plant','empty'];
+  el.innerHTML=items.map((t,i)=>{
+    if(t==='empty') return `<div class="planter-slot"><div class="slot-label">empty</div></div>`;
+    return `<div class="planter-slot has-plant"><div style="font-size:16px">🌱</div><div class="slot-label">seed</div></div>`;
+  }).join('');
+}
+
+const GENES=['G','Y','H','W','X'];
+let plants=[
+  ['G','G','X','Y','Y','X'],
+  ['X','G','G','Y','X','Y'],
+  ['G','Y','G','X','Y','H']
+];
+let activeEdit=null;
+
+function renderPlants(){
+  const el=document.getElementById('plantInputs');
+  el.innerHTML=plants.map((p,pi)=>`
+    <div class="plant-row">
+      <label>Plant ${pi+1}</label>
+      <div style="display:flex;gap:3px">
+        ${p.map((g,gi)=>`<div class="gene-slot gene-${g}" onclick="openPicker(${pi},${gi})" style="background:${getBg(g)};color:${getColor(g)}">${g}</div>`).join('')}
+      </div>
+      ${plants.length>2?`<button onclick="removePlant(${pi})" style="border:none;background:none;cursor:pointer;color:var(--color-text-secondary);font-size:16px;padding:0 4px" aria-label="remove">×</button>`:''}
+    </div>
+    <div id="picker${pi}" style="display:none" class="selector-popup">
+      ${GENES.map(gn=>`<div class="gene-badge gene-${gn}" onclick="setGene(${pi},${activeEdit},\'${gn}\')" style="width:32px;height:32px;font-size:14px">${gn}</div>`).join('')}
+    </div>
+  `).join('');
+}
+
+function getBg(g){const m={G:'#EAF3DE',Y:'#FAEEDA',H:'#E6F1FB',W:'#FCEBEB',X:'#F1EFE8'};return m[g]||'var(--color-background-secondary)'}
+function getColor(g){const m={G:'#27500A',Y:'#633806',H:'#0C447C',W:'#791F1F',X:'#444441'};return m[g]||'var(--color-text-secondary)'}
+
+function openPicker(pi,gi){
+  activeEdit=gi;
+  document.querySelectorAll('.selector-popup').forEach(e=>e.style.display='none');
+  const picker=document.getElementById('picker'+pi);
+  picker.style.display='flex';
+  picker.innerHTML=GENES.map(gn=>`<div class="gene-badge gene-${gn}" onclick="setGene(${pi},${gi},\'${gn}\')" style="width:32px;height:32px;font-size:14px">${gn}</div>`).join('');
+}
+
+function setGene(pi,gi,g){
+  plants[pi][gi]=g;
+  document.querySelectorAll('.selector-popup').forEach(e=>e.style.display='none');
+  renderPlants();
+}
+
+function addPlant(){
+  if(plants.length>=6){return}
+  plants.push(['X','X','X','X','X','X']);
+  renderPlants();
+}
+
+function removePlant(pi){
+  plants.splice(pi,1);
+  renderPlants();
+}
+
+function gScore(g){return['G','Y','H'].includes(g)?1:0}
+
+function analyzePlants(){
+  const scores=plants.map(p=>({
+    genes:p,
+    score:p.filter(g=>['G','Y'].includes(g)).length,
+    Gs:p.filter(g=>g==='G').length,
+    Ys:p.filter(g=>g==='Y').length
+  }));
+  scores.sort((a,b)=>b.score-a.score);
+  const best=scores[0];
+  const el=document.getElementById('calcResult');
+  const gRating=Math.round((best.score/6)*100);
+  el.style.display='block';
+  el.innerHTML=`<div class="card result-box" style="background:#EAF3DE;border-color:#C0DD97">
+    <div class="result-label">Best center plant candidate</div>
+    <div style="display:flex;gap:4px;margin:8px 0">
+      ${best.genes.map(g=>`<div class="big-gene gene-${g}" style="background:${getBg(g)};color:${getColor(g)}">${g}</div>`).join('')}
+    </div>
+    <div style="font-size:12px;color:#3B6D11">G+Y score: ${best.score}/6 (${gRating}%) — ${gRating>=80?'Excellent center plant!':gRating>=50?'Decent, will work':'Try to find a better one first'}</div>
+  </div>
+  <div class="card" style="margin-top:0">
+    <div class="section-title">All plants ranked</div>
+    ${scores.map((p,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div style="font-size:12px;color:var(--color-text-secondary);width:20px">#${i+1}</div>
+      <div style="display:flex;gap:3px">${p.genes.map(g=>`<div class="gene-slot gene-${g}" style="background:${getBg(g)};color:${getColor(g)};cursor:default">${g}</div>`).join('')}</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-left:auto">${p.Gs}G ${p.Ys}Y</div>
+    </div>`).join('')}
+    <div class="tip-box" style="margin-top:10px;margin-bottom:0">Use the #1 plant as your center. Plant it 10–15 min early, then add surrounding plants.</div>
+  </div>`;
+}
+
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+buildStages();
+buildExamplePlanter();
+buildSeedGrid();
+renderPlants();
+</script>
